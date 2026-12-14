@@ -26,6 +26,18 @@ if (fridgeLine.includes("\n") || fridgeLine.includes("\r")) {
 if (fridgeLine.trim() === "") {
   throw new Error("fridge line is whitespace-only; the light saw more than that");
 }
+// Revised after the first local run (157/160): the entry itself is final,
+// so harden the writer instead. Leading/trailing whitespace would be
+// invisible in entry.txt yet still count against the tight 160 limit,
+// and a tab or double space would read as a typo in a one-line gate.
+// Reject those shapes explicitly rather than silently trimming, so any
+// future edit to the line has to be deliberate and re-counted.
+if (fridgeLine !== fridgeLine.trim()) {
+  throw new Error("fridge line must not start or end with whitespace");
+}
+if (fridgeLine.includes("\t") || fridgeLine.includes("  ")) {
+  throw new Error("fridge line must use single spaces, no tabs");
+}
 
 const fridgeOutDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(fridgeOutDir, { recursive: true });
